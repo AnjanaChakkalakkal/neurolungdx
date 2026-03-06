@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card" style="max-width:520px; margin:0 auto;">
+  <h2 style="margin:0 0 8px;">Register</h2>
+  <p class="muted" style="margin:0 0 14px;">Create an account to use NEUROLUNG Dx.</p>
+
+  <form method="POST">
+    <div class="field">
+      abel>Username</label>
+      <input name="username" placeholder="Choose a username" required />
+    </div>
+    <div class="field">
+      abel>Password</label>
+      <input type="password" name="password" placeholder="Create a password" required />
+    </div>
+    <button class="btn primary" type="submit">Create account</button>
+    <a class="btn" href="{{ url_for('login') }}" style="margin-left:8px;">Back to login</a>
+  </form>
+</div>
+{% endblock %}

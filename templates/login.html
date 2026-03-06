@@ -1,0 +1,541 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+@keyframes fadeInUp{from{opacity:0;transform:translateY(32px);}to{opacity:1;transform:translateY(0);}}
+@keyframes shimmer{0%{background-position:200% center;}100%{background-position:-200% center;}}
+@keyframes floatTL{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-12px) rotate(-3deg);}}
+@keyframes floatTR{0%,100%{transform:translateY(0) rotate(3deg);}50%{transform:translateY(-12px) rotate(3deg);}}
+@keyframes floatBL{0%,100%{transform:translateY(0) rotate(2deg);}50%{transform:translateY(-9px) rotate(2deg);}}
+@keyframes floatBR{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-9px) rotate(-2deg);}}
+@keyframes scanline{0%{top:-5%;}100%{top:108%;}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(0.85);}}
+@keyframes orb1{0%,100%{transform:translate(0,0);}33%{transform:translate(40px,-30px);}66%{transform:translate(-20px,20px);}}
+@keyframes orb2{0%,100%{transform:translate(0,0);}33%{transform:translate(-50px,20px);}66%{transform:translate(30px,-40px);}}
+@keyframes gridMove{0%{transform:translateY(0);}100%{transform:translateY(60px);}}
+@keyframes rotateSlow{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+@keyframes borderGlow{0%,100%{box-shadow:0 0 0 1.5px rgba(56,189,248,.45),0 0 20px rgba(14,165,233,.40),0 0 50px rgba(14,165,233,.15),0 10px 40px rgba(0,0,0,.25);}50%{box-shadow:0 0 0 1.5px rgba(56,189,248,.80),0 0 30px rgba(14,165,233,.65),0 0 70px rgba(14,165,233,.28),0 10px 40px rgba(0,0,0,.25);}}
+@keyframes countUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes badgePop{0%{transform:scale(0.8);opacity:0;}100%{transform:scale(1);opacity:1;}}
+
+*{box-sizing:border-box;}
+
+/* ══ BACKGROUND ══ */
+.bg-scene{
+  position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:linear-gradient(145deg,#060d1f 0%,#0a1628 35%,#0d1f3c 65%,#060d1f 100%);
+}
+.bg-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(14,165,233,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(14,165,233,.07) 1px,transparent 1px);
+  background-size:60px 60px;
+  animation:gridMove 8s linear infinite;
+}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+.orb1{width:600px;height:600px;top:-150px;right:-150px;
+  background:radial-gradient(circle,rgba(14,165,233,.18),transparent 70%);
+  animation:orb1 18s ease-in-out infinite;}
+.orb2{width:500px;height:500px;bottom:-120px;left:-120px;
+  background:radial-gradient(circle,rgba(124,58,237,.16),transparent 70%);
+  animation:orb2 22s ease-in-out infinite;}
+.orb3{width:300px;height:300px;top:40%;left:40%;
+  background:radial-gradient(circle,rgba(56,189,248,.08),transparent 70%);}
+
+/* ══ FLOATING SCAN PANELS ══ */
+.scan-float{
+  position:fixed;pointer-events:none;z-index:5;
+  border-radius:16px;overflow:hidden;background:#020d1a;
+  animation:borderGlow 3s ease-in-out infinite;
+}
+.scan-float::before{
+  content:'';position:absolute;inset:0;z-index:10;
+  border:1.5px solid rgba(56,189,248,.45);
+  border-radius:16px;pointer-events:none;
+}
+.scan-float::after{
+  content:'';position:absolute;left:0;right:0;height:3px;z-index:11;
+  background:linear-gradient(90deg,transparent,rgba(56,189,248,.9),rgba(124,58,237,.6),transparent);
+  animation:scanline 2.5s linear infinite;
+  pointer-events:none;
+}
+/* corner brackets */
+.scan-float .corner{position:absolute;z-index:12;width:14px;height:14px;pointer-events:none;}
+.corner.tl{top:6px;left:6px;border-top:2px solid rgba(56,189,248,.9);border-left:2px solid rgba(56,189,248,.9);}
+.corner.tr{top:6px;right:6px;border-top:2px solid rgba(56,189,248,.9);border-right:2px solid rgba(56,189,248,.9);}
+.corner.bl{bottom:30px;left:6px;border-bottom:2px solid rgba(56,189,248,.9);border-left:2px solid rgba(56,189,248,.9);}
+.corner.br{bottom:30px;right:6px;border-bottom:2px solid rgba(56,189,248,.9);border-right:2px solid rgba(56,189,248,.9);}
+.scan-label{
+  position:absolute;bottom:0;left:0;right:0;z-index:12;
+  padding:8px 10px;
+  background:linear-gradient(0deg,rgba(2,8,20,.95),transparent);
+  font-size:0.62rem;font-weight:700;
+  color:rgba(186,230,253,.95);letter-spacing:1.2px;
+  text-transform:uppercase;text-align:center;font-family:monospace;
+}
+
+/* ══ MAIN CONTENT ══ */
+.landing-content{
+  position:relative;z-index:3;
+  min-height:100vh;
+}
+
+/* ══ HERO ══ */
+.hero-section{
+  text-align:center;
+  padding:56px 24px 32px;
+  max-width:860px;margin:0 auto;
+  animation:fadeInUp .9s ease forwards;
+}
+
+/* ══ TOP BADGE ══ */
+.top-badge{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:7px 20px;border-radius:999px;
+  background:rgba(14,165,233,.10);
+  border:1px solid rgba(14,165,233,.35);
+  font-size:0.78rem;color:#7dd3fc;font-weight:700;
+  margin-bottom:28px;letter-spacing:.4px;
+  box-shadow:0 0 20px rgba(14,165,233,.15);
+  backdrop-filter:blur(8px);
+  animation:badgePop .6s ease .3s both;
+}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:#0ea5e9;animation:pulse 1.4s infinite;}
+
+/* ══ TITLE ══ */
+.title-row{display:inline-flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:0;margin-bottom:4px;}
+.t-text{
+  font-size:clamp(3rem,8vw,5.8rem);font-weight:900;font-style:italic;
+  font-family:'Inter',Arial,sans-serif;letter-spacing:-3px;
+  background:linear-gradient(180deg,#e0f2fe 0%,#7dd3fc 30%,#1d6fa4 70%,#0c4a6e 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-shadow:none;display:inline-block;
+}
+.t-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:clamp(3rem,8vw,5.8rem);height:clamp(3rem,8vw,5.8rem);
+  border-radius:50%;flex-shrink:0;
+  background:radial-gradient(circle at 32% 28%,rgba(147,197,253,.9),rgba(29,111,164,.85) 55%,rgba(12,74,110,.95) 100%);
+  box-shadow:0 0 0 2px rgba(56,189,248,.45),0 6px 28px rgba(14,165,233,.55),0 0 50px rgba(14,165,233,.20);
+  font-size:clamp(1.6rem,4.2vw,3rem);
+}
+.t-dx{
+  font-size:clamp(2.2rem,5.5vw,4.2rem);font-weight:900;font-style:italic;
+  font-family:'Inter',Arial,sans-serif;letter-spacing:2px;
+  background:linear-gradient(180deg,#e0f2fe 0%,#7dd3fc 30%,#1d6fa4 70%,#0c4a6e 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-left:10px;position:relative;top:3px;
+}
+.title-underline{
+  height:3px;max-width:560px;margin:8px auto 0;border-radius:4px;
+  background:linear-gradient(90deg,transparent,#7dd3fc 30%,#1d6fa4 50%,#7dd3fc 70%,transparent);
+  background-size:200% auto;animation:shimmer 2.2s linear infinite;opacity:.9;
+}
+
+/* ══ TAGLINE ══ */
+.hero-tagline{
+  font-size:1.08rem;color:rgba(186,230,253,.75);
+  margin:18px auto 28px;max-width:520px;line-height:1.75;
+}
+.hero-tagline strong{color:#7dd3fc;}
+
+/* ══ STATS STRIP ══ */
+.stats-strip{
+  display:inline-flex;gap:0;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(56,189,248,.18);
+  border-radius:20px;padding:16px 10px;
+  margin-bottom:32px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 4px 32px rgba(14,165,233,.10),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.stat-item{padding:0 22px;text-align:center;border-right:1px solid rgba(56,189,248,.14);}
+.stat-item:last-child{border-right:none;}
+.stat-val{
+  font-size:1.5rem;font-weight:900;line-height:1;
+  background:linear-gradient(135deg,#38bdf8,#818cf8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:countUp .6s ease both;
+}
+.stat-lbl{font-size:0.66rem;color:rgba(148,163,184,.75);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-top:5px;}
+
+/* ══ CTA BUTTONS ══ */
+.cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:11px;
+  padding:17px 48px;border-radius:16px;
+  font-size:1rem;font-weight:800;letter-spacing:.2px;
+  background:linear-gradient(135deg,#0ea5e9,#0369a1);
+  color:white;text-decoration:none;
+  box-shadow:0 8px 32px rgba(14,165,233,.45),0 2px 8px rgba(0,0,0,.30);
+  transition:transform .18s,box-shadow .18s;
+  position:relative;overflow:hidden;
+}
+.btn-primary::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 44px rgba(14,165,233,.60),0 4px 16px rgba(0,0,0,.30);}
+.btn-primary:hover::before{opacity:1;}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:11px;
+  padding:17px 48px;border-radius:16px;
+  font-size:1rem;font-weight:800;letter-spacing:.2px;
+  background:rgba(255,255,255,.06);
+  color:#e0f2fe;text-decoration:none;
+  border:1.5px solid rgba(56,189,248,.35);
+  box-shadow:0 4px 20px rgba(14,165,233,.12),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(10px);
+  transition:transform .18s,border-color .2s,box-shadow .2s,background .2s;
+}
+.btn-secondary:hover{
+  transform:translateY(-3px);border-color:rgba(56,189,248,.75);
+  background:rgba(14,165,233,.10);
+  box-shadow:0 12px 36px rgba(14,165,233,.25),inset 0 1px 0 rgba(255,255,255,.10);
+}
+
+/* ══ FEATURES ══ */
+.section-wrap{max-width:980px;margin:0 auto;padding:0 20px;}
+.section-head{text-align:center;margin-bottom:36px;}
+.section-eyebrow{
+  display:inline-block;padding:4px 16px;border-radius:999px;
+  background:rgba(14,165,233,.10);border:1px solid rgba(14,165,233,.28);
+  font-size:0.72rem;color:#38bdf8;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;margin-bottom:12px;
+}
+.section-head h2{font-size:2rem;font-weight:800;color:#e2e8f0;margin:0 0 8px;}
+.section-head p{color:rgba(148,163,184,.75);font-size:0.9rem;margin:0;}
+
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;}
+.feat-card{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(56,189,248,.12);
+  border-radius:22px;padding:28px 24px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 4px 28px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.06);
+  transition:transform .22s,box-shadow .22s,border-color .22s,background .22s;
+  position:relative;overflow:hidden;
+}
+.feat-card::after{
+  content:'';position:absolute;inset:0;border-radius:22px;
+  background:radial-gradient(circle at 70% 20%,rgba(14,165,233,.07),transparent 60%);
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.feat-card:hover{
+  transform:translateY(-7px);
+  border-color:rgba(56,189,248,.35);
+  background:rgba(14,165,233,.06);
+  box-shadow:0 20px 56px rgba(14,165,233,.18),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.feat-card:hover::after{opacity:1;}
+
+.feat-icon{
+  width:54px;height:54px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;margin-bottom:18px;
+  box-shadow:0 6px 20px rgba(0,0,0,.25);
+}
+.ic-blue{background:linear-gradient(135deg,#0ea5e9,#0284c7);}
+.ic-purple{background:linear-gradient(135deg,#7c3aed,#6d28d9);}
+.ic-red{background:linear-gradient(135deg,#ef4444,#b91c1c);}
+.ic-teal{background:linear-gradient(135deg,#06b6d4,#0e7490);}
+.ic-amber{background:linear-gradient(135deg,#f59e0b,#b45309);}
+.ic-green{background:linear-gradient(135deg,#10b981,#047857);}
+
+.feat-card h3{margin:0 0 9px;font-size:1rem;font-weight:700;color:#e2e8f0;}
+.feat-card p{margin:0;color:rgba(148,163,184,.80);font-size:0.86rem;line-height:1.68;}
+
+/* ══ DIVIDER ══ */
+.glow-div{height:1px;max-width:860px;margin:56px auto;background:linear-gradient(90deg,transparent,rgba(56,189,248,.30),rgba(124,58,237,.20),transparent);}
+
+/* ══ STEPS ══ */
+.steps-wrap{max-width:680px;margin:0 auto;padding:0 20px;}
+.step-card{
+  display:flex;align-items:flex-start;gap:20px;
+  border-radius:20px;padding:22px 24px;margin-bottom:14px;
+  backdrop-filter:blur(10px);border:1px solid;
+  transition:transform .2s;
+}
+.step-card:hover{transform:translateX(6px);}
+.step-card.s1{background:rgba(14,165,233,.06);border-color:rgba(14,165,233,.20);}
+.step-card.s2{background:rgba(124,58,237,.06);border-color:rgba(124,58,237,.20);}
+.step-card.s3{background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.20);}
+.step-num{
+  width:42px;height:42px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:0.95rem;color:white;
+  background:linear-gradient(135deg,#0ea5e9,#7c3aed);
+  box-shadow:0 4px 16px rgba(14,165,233,.40);
+}
+.step-card h3{margin:0 0 5px;font-size:1rem;font-weight:700;color:#e2e8f0;}
+.step-card p{margin:0;color:rgba(148,163,184,.80);font-size:0.86rem;line-height:1.6;}
+
+/* ══ FINAL CTA CARD ══ */
+.cta-card{
+  max-width:700px;margin:0 auto 20px;padding:52px 36px;
+  background:linear-gradient(135deg,rgba(14,165,233,.10),rgba(124,58,237,.08));
+  border:1px solid rgba(56,189,248,.22);
+  border-radius:32px;text-align:center;
+  box-shadow:0 16px 60px rgba(14,165,233,.15),inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(16px);position:relative;overflow:hidden;
+}
+.cta-card::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(14,165,233,.15),transparent 70%);
+  pointer-events:none;
+}
+.cta-card::after{
+  content:'';position:absolute;bottom:-40px;left:-40px;
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,58,237,.12),transparent 70%);
+  pointer-events:none;
+}
+.cta-card h2{font-size:1.8rem;font-weight:800;color:#e2e8f0;margin:0 0 10px;}
+.cta-card p{color:rgba(148,163,184,.80);margin:0 0 28px;font-size:0.92rem;}
+</style>
+
+<!-- ══ BACKGROUND SCENE ══ -->
+<div class="bg-scene">
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+</div>
+
+<!-- ══ FLOATING SVG SCAN PANELS ══ -->
+
+<!-- TOP LEFT — Chest X-ray -->
+<div class="scan-float" style="left:16px;top:148px;width:198px;height:168px;animation:floatTL 5s ease-in-out infinite;">
+  <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+  <svg width="100%" height="100%" viewBox="0 0 198 168" xmlns="http://www.w3.org/2000/svg">
+    <rect width="198" height="168" fill="#020a18"/>
+    <rect x="94" y="8" width="10" height="150" rx="3" fill="rgba(180,220,255,0.42)"/>
+    <path d="M93,26 Q57,32 34,56" stroke="rgba(140,210,255,0.65)" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M93,46 Q55,54 32,80" stroke="rgba(140,210,255,0.58)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M93,66 Q54,73 31,100" stroke="rgba(140,210,255,0.52)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M93,86 Q55,93 34,118" stroke="rgba(140,210,255,0.45)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M93,105 Q57,111 41,132" stroke="rgba(140,210,255,0.38)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M105,26 Q141,32 164,56" stroke="rgba(140,210,255,0.65)" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M105,46 Q143,54 166,80" stroke="rgba(140,210,255,0.58)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M105,66 Q144,73 167,100" stroke="rgba(140,210,255,0.52)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M105,86 Q143,93 164,118" stroke="rgba(140,210,255,0.45)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M105,105 Q141,111 157,132" stroke="rgba(140,210,255,0.38)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="67" cy="84" rx="32" ry="44" fill="rgba(14,165,233,0.10)"/>
+    <ellipse cx="131" cy="84" rx="32" ry="44" fill="rgba(14,165,233,0.10)"/>
+    <ellipse cx="90" cy="100" rx="22" ry="26" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>
+    <text x="6" y="14" font-size="7" fill="rgba(56,189,248,0.60)" font-family="monospace" font-weight="bold">PA CHEST · L</text>
+    <text x="6" y="155" font-size="6" fill="rgba(56,189,248,0.40)" font-family="monospace">CNN · 150×150</text>
+  </svg>
+  <div class="scan-label">🫁 Chest X-Ray</div>
+</div>
+
+<!-- BOTTOM LEFT — CT Brain -->
+<div class="scan-float" style="left:16px;top:360px;width:162px;height:144px;animation:floatBL 6.2s ease-in-out infinite;animation-delay:1.1s;">
+  <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+  <svg width="100%" height="100%" viewBox="0 0 162 144" xmlns="http://www.w3.org/2000/svg">
+    <rect width="162" height="144" fill="#020a18"/>
+    <ellipse cx="81" cy="70" rx="57" ry="51" fill="none" stroke="rgba(180,220,255,0.52)" stroke-width="5.5"/>
+    <ellipse cx="81" cy="70" rx="48" ry="43" fill="rgba(14,165,233,0.08)" stroke="rgba(140,200,255,0.28)" stroke-width="1.5"/>
+    <ellipse cx="81" cy="70" rx="36" ry="33" fill="rgba(56,189,248,0.09)" stroke="rgba(140,200,255,0.22)" stroke-width="1"/>
+    <path d="M48,55 Q64,43 81,53 Q98,43 114,55" stroke="rgba(140,200,255,0.55)" stroke-width="2.5" fill="none"/>
+    <path d="M44,70 Q60,57 78,67 Q96,57 118,70" stroke="rgba(140,200,255,0.48)" stroke-width="2" fill="none"/>
+    <path d="M48,85 Q64,74 81,82 Q98,74 114,85" stroke="rgba(140,200,255,0.40)" stroke-width="2" fill="none"/>
+    <ellipse cx="71" cy="68" rx="9.5" ry="13" fill="rgba(14,165,233,0.28)" stroke="rgba(56,189,248,0.60)" stroke-width="1.5"/>
+    <ellipse cx="91" cy="68" rx="9.5" ry="13" fill="rgba(14,165,233,0.28)" stroke="rgba(56,189,248,0.60)" stroke-width="1.5"/>
+    <line x1="81" y1="19" x2="81" y2="121" stroke="rgba(56,189,248,0.30)" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <text x="6" y="13" font-size="6.5" fill="rgba(56,189,248,0.60)" font-family="monospace" font-weight="bold">CT BRAIN</text>
+    <text x="6" y="131" font-size="6" fill="rgba(56,189,248,0.40)" font-family="monospace">AXIAL SLICE</text>
+  </svg>
+  <div class="scan-label">🔬 CT Brain</div>
+</div>
+
+<!-- TOP RIGHT — Brain MRI sagittal -->
+<div class="scan-float" style="right:16px;top:148px;width:198px;height:168px;animation:floatTR 5.5s ease-in-out infinite;animation-delay:.7s;">
+  <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+  <svg width="100%" height="100%" viewBox="0 0 198 168" xmlns="http://www.w3.org/2000/svg">
+    <rect width="198" height="168" fill="#020a18"/>
+    <path d="M54,152 Q30,110 36,70 Q47,20 99,18 Q151,20 162,70 Q168,110 144,152 Z" fill="none" stroke="rgba(180,220,255,0.52)" stroke-width="5"/>
+    <path d="M64,146 Q44,106 50,72 Q60,30 99,28 Q138,30 148,72 Q154,106 134,146 Z" fill="rgba(14,165,233,0.07)" stroke="rgba(140,200,255,0.24)" stroke-width="1.5"/>
+    <path d="M62,88 Q80,73 99,82 Q118,73 136,88" stroke="rgba(140,200,255,0.55)" stroke-width="2.5" fill="none"/>
+    <path d="M59,103 Q78,89 99,97 Q120,89 139,103" stroke="rgba(140,200,255,0.48)" stroke-width="2" fill="none"/>
+    <path d="M63,117 Q80,104 99,112 Q118,104 135,117" stroke="rgba(140,200,255,0.40)" stroke-width="2" fill="none"/>
+    <path d="M67,131 Q83,120 99,127 Q115,120 131,131" stroke="rgba(140,200,255,0.33)" stroke-width="1.5" fill="none"/>
+    <path d="M70,62 Q99,51 128,62" stroke="rgba(56,189,248,0.72)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="99" cy="50" rx="24" ry="15" fill="rgba(56,189,248,0.11)" stroke="rgba(56,189,248,0.35)" stroke-width="1.5"/>
+    <rect x="89" y="134" width="20" height="19" rx="7" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.48)" stroke-width="1.5"/>
+    <text x="6" y="14" font-size="7" fill="rgba(56,189,248,0.60)" font-family="monospace" font-weight="bold">BRAIN MRI · T1</text>
+    <text x="6" y="158" font-size="6" fill="rgba(56,189,248,0.40)" font-family="monospace">XCEPTION · 299×299</text>
+  </svg>
+  <div class="scan-label">🧠 Brain MRI</div>
+</div>
+
+<!-- BOTTOM RIGHT — MRI axial + ROI marker -->
+<div class="scan-float" style="right:16px;top:360px;width:162px;height:144px;animation:floatBR 6.8s ease-in-out infinite;animation-delay:1.9s;">
+  <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+  <svg width="100%" height="100%" viewBox="0 0 162 144" xmlns="http://www.w3.org/2000/svg">
+    <rect width="162" height="144" fill="#020a18"/>
+    <ellipse cx="81" cy="72" rx="59" ry="53" fill="none" stroke="rgba(180,220,255,0.52)" stroke-width="5.5"/>
+    <ellipse cx="81" cy="72" rx="50" ry="44" fill="rgba(14,165,233,0.06)" stroke="rgba(140,200,255,0.26)" stroke-width="2"/>
+    <ellipse cx="81" cy="72" rx="38" ry="34" fill="rgba(56,189,248,0.09)" stroke="rgba(140,200,255,0.20)" stroke-width="1.5"/>
+    <path d="M67,62 Q74,53 81,59 Q88,53 95,62 Q90,74 81,72 Q72,74 67,62Z" fill="rgba(14,165,233,0.35)" stroke="rgba(56,189,248,0.70)" stroke-width="1.5"/>
+    <line x1="81" y1="19" x2="81" y2="125" stroke="rgba(56,189,248,0.30)" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <line x1="22" y1="72" x2="140" y2="72" stroke="rgba(56,189,248,0.22)" stroke-width="1"/>
+    <circle cx="54" cy="52" r="8" fill="none" stroke="rgba(239,68,68,0.70)" stroke-width="1.8" stroke-dasharray="3,2"/>
+    <line x1="60" y1="47" x2="72" y2="37" stroke="rgba(239,68,68,0.60)" stroke-width="1.2"/>
+    <text x="73" y="35" font-size="6.5" fill="rgba(239,68,68,0.85)" font-family="monospace" font-weight="bold">ROI</text>
+    <text x="6" y="13" font-size="6.5" fill="rgba(56,189,248,0.60)" font-family="monospace" font-weight="bold">MRI AXIAL</text>
+    <text x="6" y="131" font-size="6" fill="rgba(56,189,248,0.40)" font-family="monospace">GRAD-CAM READY</text>
+  </svg>
+  <div class="scan-label">🩻 MRI Axial</div>
+</div>
+
+<!-- ══ MAIN CONTENT ══ -->
+<div class="landing-content">
+
+  <!-- HERO -->
+  <div class="hero-section">
+
+
+    <div style="margin-bottom:6px;">
+      <div class="title-row">
+        <span class="t-text">NEUR</span>
+        <span class="t-icon">🧠</span>
+        <span class="t-text">LUN</span>
+        <span class="t-icon" style="animation-delay:.4s;">🫁</span>
+        <span class="t-dx">Dx</span>
+      </div>
+      <div class="title-underline"></div>
+    </div>
+
+    <p class="hero-tagline">
+      Upload a <strong>Chest X-ray</strong> or <strong>Brain MRI</strong> — receive instant AI prediction,
+      confidence score, Grad-CAM heatmap overlay, and chatbot-powered explanation.
+    </p>
+
+    <!-- STATS -->
+    <div class="stats-strip">
+      <div class="stat-item">
+        <div class="stat-val">4</div>
+        <div class="stat-lbl">Tumor Classes</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val">&lt;2s</div>
+        <div class="stat-lbl">Inference Time</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val">2</div>
+        <div class="stat-lbl">Scan Types</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val">70B</div>
+        <div class="stat-lbl">LLM Params</div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-row">
+      <a href="{{ url_for('login') }}" class="btn-primary">🔑 Login</a>
+      <a href="{{ url_for('register') }}" class="btn-secondary">✨ Register</a>
+    </div>
+  </div>
+
+  <div class="glow-div"></div>
+
+  <!-- FEATURES -->
+  <div class="section-wrap" style="margin-bottom:60px;">
+    <div class="section-head">
+      <div class="section-eyebrow">Capabilities</div>
+      <h2>What NEUROLUNG Dx Does</h2>
+      <p>Powered by CNN, Xception, Grad-CAM and Llama 3.1</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon ic-blue">🫁</div>
+        <h3>Chest X-ray Analysis</h3>
+        <p>Detects Pneumonia vs Normal using a CNN trained on 5,000+ images. Processes 150×150 grayscale inputs in milliseconds.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon ic-purple">🧠</div>
+        <h3>Brain Tumor Detection</h3>
+        <p>4-class MRI classification — Glioma, Meningioma, Pituitary, No Tumor — via Xception transfer learning at 299×299 RGB.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon ic-red">🔥</div>
+        <h3>Grad-CAM Heatmaps</h3>
+        <p>Explainable AI — a color heatmap overlay shows exactly which regions drove the model's prediction. Red = highest attention.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon ic-teal">🤖</div>
+        <h3>Llama 3.1 Chatbot</h3>
+        <p>Context-aware medical Q&A using Llama 3.1 70B. Ask follow-up questions about your diagnosis in plain language.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon ic-amber">⚡</div>
+        <h3>Instant Prediction</h3>
+        <p>Full pipeline — preprocessing, inference, Grad-CAM overlay — completed in under 2 seconds after upload.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon ic-green">🔒</div>
+        <h3>Secure Access</h3>
+        <p>Flask session-based authentication with protected routes, secure file handling and encrypted secret keys.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="glow-div"></div>
+
+  <!-- HOW IT WORKS -->
+  <div class="steps-wrap" style="margin-bottom:60px;">
+    <div class="section-head">
+      <div class="section-eyebrow">Workflow</div>
+      <h2>How It Works</h2>
+      <p>3 steps from upload to AI diagnosis</p>
+    </div>
+    <div class="step-card s1">
+      <div class="step-num">1</div>
+      <div>
+        <h3>Login & Access Dashboard</h3>
+        <p>Sign in securely to unlock all NEUROLUNG Dx AI tools and your protected dashboard.</p>
+      </div>
+    </div>
+    <div class="step-card s2">
+      <div class="step-num">2</div>
+      <div>
+        <h3>Select Scan Type & Upload</h3>
+        <p>Choose Chest X-ray or Brain MRI, upload a PNG/JPG. The AI preprocesses and analyzes it instantly.</p>
+      </div>
+    </div>
+    <div class="step-card s3">
+      <div class="step-num">3</div>
+      <div>
+        <h3>Review Results & Chat</h3>
+        <p>See prediction label, confidence %, Grad-CAM heatmap overlay, and ask the Llama AI chatbot anything.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="glow-div"></div>
+
+  <!-- FINAL CTA -->
+  <div style="padding:0 20px 20px;">
+    <div class="cta-card">
+      <div style="font-size:2.6rem;margin-bottom:16px;">🔬</div>
+      <h2>Ready to Analyze Your Scan?</h2>
+      <p>Create a free account and get your AI diagnosis in seconds.</p>
+      <div class="cta-row" style="margin-bottom:0;">
+        <a href="{{ url_for('login') }}" class="btn-primary">🔑 Login Now</a>
+        <a href="{{ url_for('register') }}" class="btn-secondary">✨ Create Account</a>
+      </div>
+    </div>
+  </div>
+
+  
+
+</div>
+
+{% endblock %}

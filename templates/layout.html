@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NEUROLUNG Dx</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/neurolung-style.css') }}">
+  <style>
+    :root{
+      --bg1:#f0f4ff;
+      --bg2:#e8f5f0;
+      --card: rgba(255,255,255,.85);
+      --stroke: rgba(0,0,0,.08);
+      --text: #0f172a;
+      --muted: #64748b;
+      --a1:#0ea5e9;
+      --a2:#7c3aed;
+      --a3:#10b981;
+      --ok:#10b981;
+      --warn:#ef4444;
+      --shadow: 0 8px 40px rgba(0,0,0,.10);
+    }
+    *{ box-sizing:border-box; font-family:Inter,system-ui,Arial; }
+    body{
+      margin:0; color:var(--text);
+      min-height:100vh;
+      background:
+        radial-gradient(900px 500px at 10% 5%,  rgba(14,165,233,.12), transparent 60%),
+        radial-gradient(700px 600px at 90% 10%,  rgba(124,58,237,.10), transparent 65%),
+        radial-gradient(500px 400px at 50% 90%,  rgba(16,185,129,.08), transparent 60%),
+        linear-gradient(160deg, #f0f4ff 0%, #e8f5f0 50%, #f5f0ff 100%);
+    }
+    a{ color:inherit; text-decoration:none; }
+    .topbar{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter:blur(14px);
+      background:rgba(255,255,255,.80);
+      border-bottom:1px solid rgba(14,165,233,.15);
+      box-shadow:0 2px 20px rgba(0,0,0,.06);
+    }
+    .wrap{ max-width:1100px; margin:0 auto; padding:16px 18px; }
+    .row{ display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .brand{ display:flex; gap:12px; align-items:center; }
+    .logo{
+      width:42px; height:42px; border-radius:12px;
+      background:linear-gradient(135deg, var(--a1), var(--a2));
+      box-shadow:0 4px 16px rgba(14,165,233,.30);
+    }
+    .brand h1{ font-size:16px; margin:0; letter-spacing:.3px; color:var(--text); }
+    .brand small{ display:block; color:var(--muted); margin-top:2px; font-size:12px; }
+    .btn{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 16px; border-radius:12px;
+      border:1px solid rgba(14,165,233,.25);
+      background:rgba(14,165,233,.08);
+      cursor:pointer; color:var(--text);
+      transition:transform .1s, background .2s, box-shadow .2s;
+      font-size:0.88rem; font-weight:600;
+    }
+    .btn:hover{ background:rgba(14,165,233,.15); transform:translateY(-1px); box-shadow:0 4px 12px rgba(14,165,233,.15); }
+    .btn:active{ transform:translateY(1px); }
+    .btn.primary{
+      border:none;
+      background:linear-gradient(135deg,#0ea5e9,#7c3aed);
+      color:white; font-weight:700;
+      box-shadow:0 4px 16px rgba(14,165,233,.30);
+    }
+    .btn.primary:hover{ box-shadow:0 8px 24px rgba(14,165,233,.40); }
+    .btn.ghost{ background:transparent; border-color:rgba(0,0,0,.12); color:var(--muted); }
+    .content{ padding:26px 18px 60px; }
+    .grid{ display:grid; grid-template-columns:1.3fr .7fr; gap:18px; }
+    @media(max-width:900px){ .grid{ grid-template-columns:1fr; } }
+    .card{
+      border:1px solid var(--stroke);
+      background:var(--card);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:18px;
+      backdrop-filter:blur(8px);
+    }
+    .flash{
+      border:1px solid rgba(239,68,68,.30);
+      background:rgba(239,68,68,.08);
+      padding:10px 14px; border-radius:14px;
+      margin-bottom:14px; color:#ef4444;
+    }
+    .field{ display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+    input, select{
+      padding:12px 14px; border-radius:14px;
+      border:1.5px solid rgba(14,165,233,.25);
+      background:rgba(255,255,255,.9);
+      color:var(--text); outline:none;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    input:focus, select:focus{
+      border-color:#0ea5e9;
+      box-shadow:0 0 0 3px rgba(14,165,233,.12);
+    }
+    .muted{ color:var(--muted); }
+    .chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    .chip{
+      padding:7px 14px; border-radius:999px;
+      border:1.5px solid rgba(14,165,233,.25);
+      background:rgba(14,165,233,.08);
+      font-size:12px; color:#0284c7; font-weight:600;
+    }
+    .footer{ margin-top:18px; color:var(--muted); font-size:12px; }
+  </style>
+</head>
+<body>
+
+
+  <div class="content">
+    <div class="wrap">
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="flash">{{ messages[0] }}</div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</body>
+</html>
